@@ -83,7 +83,7 @@
 
   <div class="brand">
     <div class="mark" id="brandMark">🂡</div>
-    <span id="brandName">SCARFACE</span>
+    <span id="brandName">Samer Robert</span>
   </div>
   <h1 id="pageTitle">🎡 عجلة الحظ</h1>
 
@@ -288,7 +288,19 @@
       hubBtn.classList.add("disabled");
       currentRotation = computeRotation(index, n, currentRotation);
       svg.style.transform = `rotate(${currentRotation}deg)`;
-      setTimeout(() => { spinning = false; showResult(labels[index], isReal, prizeType); }, 4300);
+      setTimeout(() => {
+        spinning = false;
+        showResult(labels[index], isReal, prizeType);
+        // بعد انتهاء الأنيميشن: أخبر البوت ليصرف الجائزة (السيرفر يقرر الجائزة، مو الواجهة)
+        if (isReal && tg) {
+          try {
+            tg.sendData(JSON.stringify({
+              event: "spin_complete",
+              token: payload.token || ""
+            }));
+          } catch (e) {}
+        }
+      }, 4300);
     }
 
     function showResult(label, isReal, prizeType){
@@ -310,7 +322,7 @@
           sub.textContent = "ما ربحت هالمرة. جرب مرة جديدة بعد انتهاء مدة الانتظار القادمة.";
         } else {
           icon.textContent = "🎉"; title.textContent = "مبروك!";
-          sub.textContent = "✅ تمت إضافة الجائزة إلى رصيدك بالفعل.";
+          sub.textContent = "✅ انتهت اللفة — جاري إضافة الجائزة إلى رصيدك الآن.";
         }
       } else {
         icon.textContent = "🎡"; title.textContent = "لفة تجريبية";
